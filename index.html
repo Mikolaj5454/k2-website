@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K2 — Dzika Góra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070c17; --bg-slate: #101828; --text-main: #f1f5f9; --text-muted: #94a3b8;
+            --accent-ice: #7dd3fc; --accent-amber: #f59e0b;
+            --font-display: 'Cormorant Garamond', serif; --font-body: 'Inter', sans-serif;
+            --rt-gold: #ffd700; --rt-cyan: #00ffff; --rt-red: #ff3333;
+            --rt-violet: #8a2be2; --rt-orange: #ff8c00; --rt-lime: #32cd32;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-body); background: var(--bg-dark); color: var(--text-main); overflow-x: hidden; scroll-behavior: smooth; }
+        h1, h2, h3, h4 { font-family: var(--font-display); }
+        .fade-in { opacity: 0; transform: translateY(30px); transition: 1s; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+        .section-padding { padding: 6rem 2rem; max-width: 1400px; margin: 0 auto; }
+
+        /* General Image styling with gradients for text legibility */
+        .img-overlay { position: relative; overflow: hidden; border-radius: 4px; }
+        .img-overlay::after { content:''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 60%); pointer-events: none; }
+        .img-overlay img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(0.2); }
+
+        /* Hero */
+        .hero { position: relative; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .hero-bg { position: absolute; top:0; left:0; width: 100%; height: 120%; background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920') center/cover; filter: brightness(0.5); transform: translateZ(0); }
+        .hero-title { position: relative; z-index: 3; font-size: clamp(3rem, 10vw, 8rem); text-shadow: 0 4px 20px #000; text-align: center; }
+        .hero-subtitle { color: var(--accent-ice); letter-spacing: 4px; text-transform: uppercase; font-size: 1.2rem; }
+
+        /* Facts */
+        .facts-bar { background: var(--bg-slate); border-block: 1px solid rgba(255,255,255,0.1); padding: 1.5rem 0; overflow: hidden; position: relative; z-index: 20; }
+        .facts-track { display: flex; white-space: nowrap; animation: scroll-facts 30s linear infinite; }
+        .fact-item { margin-right: 4rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .fact-item span { color: var(--text-main); font-weight: 600; }
+        .fact-item .highlight { color: var(--accent-amber); }
+        @keyframes scroll-facts { to { transform: translateX(-50%); } }
+
+        /* Mountain Intro */
+        .mountain-grid { display: grid; gap: 4rem; align-items: center; }
+        @media(min-width: 900px) { .mountain-grid { grid-template-columns: 1fr 1fr; } }
+        .mountain-text h2 { font-size: 3rem; margin-bottom: 2rem; }
+        .mountain-text p { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.8; }
+        .mountain-img { height: 600px; }
+
+        /* Gallery */
+        .gallery-section { background: var(--bg-slate); text-align: center; }
+        .gallery-section h2 { font-size: 3rem; margin-bottom: 3rem; }
+        .masonry { columns: 1; column-gap: 1.5rem; }
+        @media(min-width: 600px) { .masonry { columns: 2; } }
+        @media(min-width: 1000px) { .masonry { columns: 3; } }
+        .gallery-item { break-inside: avoid; margin-bottom: 1.5rem; }
+        .gallery-item img { transition: 0.7s; }
+        .gallery-item:hover img { transform: scale(1.05); filter: grayscale(0); }
+        .caption { position: absolute; bottom: 0; left: 0; width: 100%; padding: 2rem 1rem 1rem; color: #fff; z-index: 2; opacity: 0; transform: translateY(10px); transition: 0.4s; }
+        .gallery-item:hover .caption { opacity: 1; transform: translateY(0); }
+
+        /* 1954 Section */
+        .ascent-1954 { background: var(--bg-dark); }
+        .ascent-1954 h2 { font-size: 3rem; text-align: center; margin-bottom: 4rem; }
+        .ascent-grid { display: grid; gap: 4rem; align-items: center; margin-bottom: 4rem; }
+        @media(min-width: 900px) { .ascent-grid { grid-template-columns: 1fr 1fr; } .ascent-grid.alt { direction: rtl; } .ascent-grid.alt > * { direction: ltr; } }
+        .ascent-text { color: var(--text-muted); font-size: 1.1rem; line-height: 1.8; }
+        .pull-quote { font-family: var(--font-display); font-size: 2.2rem; color: var(--accent-amber); font-style: italic; border-left: 4px solid var(--accent-amber); padding-left: 2rem; margin: 2rem 0; }
+        .portraits { display: flex; gap: 2rem; margin-top: 2rem; justify-content: flex-start; }
+        .portrait { text-align: center; }
+        .portrait img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-ice); filter: grayscale(1); margin-bottom: 1rem; }
+        .portrait h4 { color: var(--accent-ice); font-family: var(--font-body); }
+        .ascent-img { height: 400px; }
+
+        /* Routes Section */
+        .routes-section { background: var(--bg-slate); }
+        .routes-section h2 { font-size: 3rem; text-align: center; margin-bottom: 1rem; }
+        .routes-intro { text-align: center; color: var(--text-muted); max-width: 700px; margin: 0 auto 4rem; font-size: 1.1rem; }
+        .svg-container { max-width: 700px; margin: 0 auto 4rem; padding: 0 1rem; }
+        .k2-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 20px rgba(0,0,0,0.5)); }
+        .route-line { fill: none; stroke-width: 4; transition: stroke-width 0.3s; stroke-linecap: round; }
+        .route-line:hover { stroke-width: 6; cursor: pointer; }
+        .routes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .route-card { background: var(--bg-dark); padding: 2rem; border-radius: 8px; border-top: 4px solid var(--rc); position: relative; transition: 0.4s; cursor: default; }
+        .route-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 15px var(--rc); }
+        .route-name { font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .route-meta { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--rc); text-transform: uppercase; font-weight: 600; }
+        .route-desc { color: var(--text-muted); line-height: 1.6; }
+
+        .rc-abruzzi { --rc: var(--rt-gold); } .rc-cesen { --rc: var(--rt-cyan); }
+        .rc-magic { --rc: var(--rt-red); } .rc-north { --rc: var(--rt-violet); }
+        .rc-ne { --rc: var(--rt-orange); } .rc-west { --rc: var(--rt-lime); }
+
+        /* Timeline */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; }
+        .timeline::before { content:''; position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.1); }
+        @media(min-width: 768px) { .timeline::before { left: 50%; transform: translateX(-50%); } }
+        .timeline-item { position: relative; margin-bottom: 4rem; padding-left: 60px; }
+        @media(min-width: 768px) {
+            .timeline-item { width: 50%; padding-left: 0; }
+            .timeline-item:nth-child(odd) { padding-right: 40px; text-align: right; }
+            .timeline-item:nth-child(even) { left: 50%; padding-left: 40px; }
+        }
+        .timeline-dot { position: absolute; left: 14px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-ice); box-shadow: 0 0 10px var(--accent-ice); }
+        @media(min-width: 768px) {
+            .timeline-item:nth-child(odd) .timeline-dot { left: calc(100% - 7px); }
+            .timeline-item:nth-child(even) .timeline-dot { left: -7px; }
+        }
+        .timeline-content { background: var(--bg-slate); padding: 2rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+        .timeline-year { font-family: var(--font-display); font-size: 2rem; color: var(--accent-amber); }
+        .timeline-title { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0; }
+        .timeline-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem; }
+        .timeline-thumb { width:100%; height:150px; }
+
+        /* Danger Section */
+        .danger-section { background: #000; position: relative; padding: 8rem 2rem; text-align: center; overflow: hidden; }
+        .danger-bg { position: absolute; inset: 0; height: 130%; background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920') center/cover; opacity: 0.2; z-index: 1; filter: grayscale(1); }
+        .danger-content { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; }
+        .danger-content h2 { font-size: clamp(3rem, 6vw, 5rem); color: var(--accent-amber); margin-bottom: 1rem; }
+        .danger-content p { font-size: 1.25rem; max-width: 600px; margin: 0 auto 4rem; }
+        .infographic { max-width: 800px; margin: 0 auto; text-align: left; }
+        .chart-row { display: grid; grid-template-columns: 120px 1fr 60px; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+        .chart-label { font-weight: 600; text-transform: uppercase; }
+        .chart-bar-bg { height: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .chart-bar { height: 100%; background: var(--accent-ice); width: 0; transition: width 1.5s ease; border-radius: 10px; }
+        .chart-bar.k2 { background: var(--accent-amber); }
+
+        .footer { padding: 4rem 2rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body>
+    <canvas id="snow-canvas"></canvas>
+
+    <section class="hero">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-title fade-in">
+            <h1>K2</h1>
+            <p class="hero-subtitle">Dzika Góra</p>
+        </div>
+    </section>
+
+    <div class="facts-bar">
+        <div class="facts-track" id="facts-track">
+            <div class="fact-item">Wysokość: <span>8,611m</span></div>
+            <div class="fact-item">Lokalizacja: <span>Karakorum, Pakistan/Chiny</span></div>
+            <div class="fact-item">Pierwsze Wejście: <span>1954</span></div>
+            <div class="fact-item highlight">Śmiertelność: <span>~23%</span></div>
+            <div class="fact-item">Wybitność: <span>4,017m</span></div>
+        </div>
+    </div>
+
+    <!-- The Mountain -->
+    <section class="section-padding">
+        <div class="mountain-grid">
+            <div class="mountain-text fade-in">
+                <h2>Góra Bez Ukojenia</h2>
+                <p>K2 to druga co do wysokości góra na Ziemi, ale to właśnie ona stanowi ostateczne wyzwanie dla alpinistów. Choć Everest jest wyższy, K2 jest znacznie bardziej mordercze – strome, ekstremalnie techniczne i targane nieprzewidywalną, dziką pogodą.</p>
+                <p>Jej złołowroga, piramidalna sylwetka w głębokim paśmie Karakorum sprawia, że nie prowadzi na nią żadna łatwa droga. Każda ze ścian to pionowe spadki, potężne seraki i zabójcze strefy lawinowe.</p>
+            </div>
+            <div class="img-overlay mountain-img fade-in">
+                <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?w=1200" alt="Zbliżenie na piramidę szczytową K2">
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery-section section-padding">
+        <h2 class="fade-in">Karakorum</h2>
+        <div class="masonry">
+            <div class="gallery-item img-overlay fade-in"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200" alt="Widok na K2 z lodowca Baltoro"><div class="caption">Grań i niebotyczne ściany Karakorum.</div></div>
+            <div class="gallery-item img-overlay fade-in"><img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200" alt="Strome zbocza K2 pokryte śniegiem"><div class="caption">Mroźne i bezlitosne zbocza.</div></div>
+            <div class="gallery-item img-overlay fade-in"><img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1200" alt="Ekspedycja na K2 w surowych warunkach"><div class="caption">Baza pod szczytem – strefa przetrwania.</div></div>
+            <div class="gallery-item img-overlay fade-in"><img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=1200" alt="Przełęcz i potężna sylwetka K2"><div class="caption">Himalajski wiatr na wysokościach.</div></div>
+            <div class="gallery-item img-overlay fade-in"><img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1200" alt="Potęga góry o wschodzie słońca"><div class="caption">Ogromne szczeliny na podejściu.</div></div>
+            <div class="gallery-item img-overlay fade-in"><img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?w=1200" alt="Góra K2 wyłaniająca się z mgły"><div class="caption">Piramida K2.</div></div>
+        </div>
+    </section>
+
+    <!-- History -->
+    <section class="section-padding" style="text-align: center;">
+        <h2 class="fade-in" style="font-size: 3rem; margin-bottom: 4rem;">Kamienie Milowe</h2>
+        <div class="timeline">
+            <div class="timeline-item fade-in"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1902</div><div class="timeline-title">Pierwsza Próba</div><div class="timeline-desc">A. Crowley i O. Eckenstein osiągają 6,525m zanim wycofują się przez burze.</div><div class="img-overlay timeline-thumb"><img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800" alt="Historia próby na K2 w 1902"></div></div></div>
+            <div class="timeline-item fade-in"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1986</div><div class="timeline-title">Czarne Lato</div><div class="timeline-desc">Trzynastu wspinaczy ginie, ukazując jak bezlitosna potrafi być dzika góra.</div><div class="img-overlay timeline-thumb"><img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=800" alt="Surowe warunki K2"></div></div></div>
+            <div class="timeline-item fade-in"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2021</div><div class="timeline-title">Zimowe Zdobycie</div><div class="timeline-desc">Grupa 10 Nepalczyków (lider Nimsdai Purja) dokonuje niemożliwego – zdobywają K2 zimą.</div><div class="img-overlay timeline-thumb"><img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800" alt="Zimowe wejście na K2"></div></div></div>
+        </div>
+    </section>
+
+    <!-- 1954 Ascent Section (New) -->
+    <section class="ascent-1954 section-padding">
+        <h2 class="fade-in">Pierwsze Zdobycie Szczytu — 1954</h2>
+        
+        <div class="ascent-grid">
+            <div class="ascent-text fade-in">
+                <p>Włoska ekspedycja z 1954 roku, której przewodził geolog Ardito Desio, dokonała historycznego przełomu – jako pierwsza stanęła na szczycie K2. W erze Zimnej Wojny i trudnej powojennej odbudowy Włoch, był to triumf o olbrzymim państwowym znaczeniu, stając się narodowym symbolem odrodzenia i potęgi.</p>
+                <div class="pull-quote">"To nie my pokonaliśmy górę, to K2 pozwoliło nam przetrwać na jej szczycie."</div>
+                <p>31 lipca 1954 r. około godziny 18:00 czasu lokalnego, szczyt zaatakowali <strong>Lino Lacedelli</strong>, wspinacz z Cortina d'Ampezzo o niesamowitej szybkości, oraz <strong>Achille Compagnoni</strong>, lider uosabiający żelazną wytrzymałość.</p>
+                <div class="portraits">
+                    <div class="portrait"><img src="https://picsum.photos/seed/lacedelli/300/300" alt="Portret Lino Lacedelli"><h4>Lino Lacedelli</h4></div>
+                    <div class="portrait"><img src="https://picsum.photos/seed/compagnoni/300/300" alt="Portret Achille Compagnoni"><h4>Achille Compagnoni</h4></div>
+                </div>
+            </div>
+            <div class="img-overlay ascent-img fade-in">
+                <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1200" alt="Zimna i niebezpieczna atmosfera na K2">
+            </div>
+        </div>
+
+        <div class="ascent-grid alt">
+            <div class="ascent-text fade-in">
+                <h3 style="margin-bottom:1rem;color:var(--accent-ice);font-size:2rem;">Dramat i Kontrowersje</h3>
+                <p>Zwycięstwo to miało jednak mroczną stronę, która przerodziła się w jeden z największych konfliktów w historii alpinizmu. Młody, 24-letni <strong>Walter Bonatti</strong> oraz pakistański Hunza, <strong>Amir Mahdi</strong>, otrzymali kluczowe zadanie wyniesienia butli tlenowych do obozu IX (ok. 8100m).</p>
+                <p>Wskutek celowego przeniesienia namiotu przez Compagnoniego, Bonatti i Mahdi nie dotarli do niego przed zmrokiem. Spędzili koszmarny biwak w "strefie śmierci" bez osłony. Przetrwali, lecz Mahdi stracił palce z powodu odmrożeń.</p>
+                <p>Rozgoryczenie, oskarżenia o wyczerpanie tlenu i brak uznania skłoniły później Bonattiego do dokonywania skrajnie niebezpiecznych wspinaczek solowych. Już w 1955 wspaniale udowodnił swoją wybitną wartość, pokonując solo i ustanawiając nową drogę na Petit Dru (Aiguille du Dru).</p>
+            </div>
+            <div class="img-overlay ascent-img fade-in">
+                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200" alt="Wysokościowe obozy na zboczach K2">
+            </div>
+        </div>
+    </section>
+
+    <!-- Routes Section (New) -->
+    <section class="routes-section section-padding">
+        <h2 class="fade-in">Drogi Wejścia na K2</h2>
+        <p class="routes-intro fade-in">K2 nie wybacza błędów. Nigdy nie odnaleziono tu "łatwej" trasy. Każda grań i lodowiec zmusza do ekstremalnego wysiłku i ciągłego ocierania się o strefę śmierci.</p>
+        
+        <div class="svg-container fade-in">
+            <svg viewBox="0 0 800 550" class="k2-svg">
+                <defs><linearGradient id="mnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
+                <path d="M150,550 L350,250 L400,100 L440,250 L650,550 Z" fill="url(#mnt)" stroke="#334155" stroke-width="2"/>
+                <path d="M400,100 L440,250 L530,350 L650,550 L300,550 Z" fill="#0f172a" opacity="0.6"/>
+                <!-- Routes -->
+                <polyline points="650,550 530,350 440,250 400,100" class="route-line" stroke="var(--rt-gold)" stroke-dasharray="8,2" />
+                <polyline points="500,550 480,400 440,250 400,100" class="route-line" stroke="var(--rt-cyan)" />
+                <polyline points="350,550 380,350 400,100" class="route-line" stroke="var(--rt-red)" />
+                <polyline points="200,550 280,350 350,250 400,100" class="route-line" stroke="var(--rt-violet)" stroke-dasharray="4,4" />
+                <polyline points="750,500 600,350 460,200 400,100" class="route-line" stroke="var(--rt-orange)" />
+                <polyline points="150,550 250,400 350,250 400,100" class="route-line" stroke="var(--rt-lime)" />
+
+                <text x="560" y="340" fill="var(--rt-gold)" font-size="16" font-weight="bold">Abruzzów</text>
+                <text x="490" y="450" fill="var(--rt-cyan)" font-size="16" font-weight="bold">Cesen</text>
+                <text x="300" y="380" fill="var(--rt-red)" font-size="16" font-weight="bold">Magic Line</text>
+                <text x="140" y="330" fill="var(--rt-violet)" font-size="16" font-weight="bold">Droga Północna</text>
+                <text x="630" y="270" fill="var(--rt-orange)" font-size="16" font-weight="bold">Grań NE</text>
+                <text x="160" y="470" fill="var(--rt-lime)" font-size="16" font-weight="bold">Zachodnia</text>
+            </svg>
+        </div>
+
+        <div class="routes-grid">
+            <div class="route-card rc-abruzzi fade-in"><h3 class="route-name">Żebro Abruzzów</h3><div class="route-meta"><span>Włochy 1954</span><span>Trudność: TD+</span></div><p class="route-desc">Najbardziej klasyczna i uczęszczana droga (grań SE). Najeżona technicznymi sekcjami jak Komin House'a czy Czarna Piramida. Największym zagrożeniem jest przerażający serak nad "Szyjką Butelki" (Bottleneck).</p></div>
+            <div class="route-card rc-cesen fade-in"><h3 class="route-name">Żebro Cesen</h3><div class="route-meta"><span>Kraj Basków 1994</span><span>Trudność: ED-</span></div><p class="route-desc">Stroma, bezpośrednia ścieżka od południa, omijająca wolną Czarną Piramidę. Ze względu na mniejszy zgiełk lodowy, trasa ta była często wybierana przy próbach bicia rekordów prędkości.</p></div>
+            <div class="route-card rc-magic fade-in"><h3 class="route-name">Magic Line</h3><div class="route-meta"><span>Polska/Słowacja 1986</span><span>Trudność: ED+</span></div><p class="route-desc">Filar Południowo-Zachodni. Jedna z najtrudniejszych dróg, jaką wytyczono w Himalajach. Ekstremalnie stroma, psychologicznie wyniszczająca. Zanotowała nieliczne udane wejścia.</p></div>
+            <div class="route-card rc-north fade-in"><h3 class="route-name">Droga Północna</h3><div class="route-meta"><span>Japonia 1982</span><span>Trudność: ED</span></div><p class="route-desc">Mordercza grań od strony Chin, rzadko atakowana. Podejście jest niebotycznie długie i dzikie. Oznacza odcięcie od świata i niemożność natychmiastowego ratunku.</p></div>
+            <div class="route-card rc-ne fade-in"><h3 class="route-name">Żebro Pn-Wsch (Savoia)</h3><div class="route-meta"><span>Rzadko używana</span><span>Trudność: ED</span></div><p class="route-desc">Usiłowali ją pokonać Eckenstein z Crowleyem już w 1902 r. Ta nieskończenie długa i ostra jak brzytwa grań rzadko widzi kogokolwiek w pełnej drodze na wierzchołek bez dołączania do innej flanek.</p></div>
+            <div class="route-card rc-west fade-in"><h3 class="route-name">Żebro Zachodnie</h3><div class="route-meta"><span>Japonia 1981</span><span>Trudność: ED2</span></div><p class="route-desc">Wizjonerska wspinaczka przez ogromny system trudnych barier skalno-lodowych. Pierwsza i jedyna taka realizacja wymagała katorżniczego, tygodniowego oblegania ekstremów pionu.</p></div>
+        </div>
+    </section>
+
+    <!-- Danger -->
+    <section class="danger-section">
+        <div class="danger-bg" id="danger-bg"></div>
+        <div class="danger-content">
+            <h2 class="fade-in">Najbardziej Zabójczy Szczyt</h2>
+            <p class="fade-in">Mimo skomercjalizowania Everestu, K2 pozostaje nieujarzmione. Jego wskaźnik śmiertelności długo oscylował wokół 25%. Oznacza to, że z każdych czterech stających na szczycie, jeden na zawsze zostawał w Karakorum.</p>
+            <div class="infographic fade-in" id="chart">
+                <div class="chart-row"><div class="chart-label">Annapurna</div><div class="chart-bar-bg"><div class="chart-bar" data-w="27%"></div></div><div class="chart-value">27%</div></div>
+                <div class="chart-row"><div class="chart-label" style="color:var(--accent-amber)">K2</div><div class="chart-bar-bg"><div class="chart-bar k2" data-w="23%"></div></div><div class="chart-value" style="color:var(--accent-amber)">23%</div></div>
+                <div class="chart-row"><div class="chart-label">Nanga Parbat</div><div class="chart-bar-bg"><div class="chart-bar" data-w="21%"></div></div><div class="chart-value">21%</div></div>
+                <div class="chart-row"><div class="chart-label">Everest</div><div class="chart-bar-bg"><div class="chart-bar" data-w="4%"></div></div><div class="chart-value">4%</div></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="fade-in" style="font-family:var(--font-display); font-size:1.5rem; color:var(--accent-ice); letter-spacing:2px; margin-bottom: 1rem;">35° 52′ 53″ N, 76° 30′ 48″ E</div>
+        <div class="fade-in" style="color:var(--text-muted); font-size:0.9rem; text-transform:uppercase;">© 2026 Dzika Góra Editorial</div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if(e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    if(e.target.id === 'chart') setTimeout(() => { e.target.querySelectorAll('.chart-bar').forEach(b => b.style.width = b.dataset.w); }, 500);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', () => {
+            const sy = window.scrollY;
+            if(sy < window.innerHeight) document.getElementById('hero-bg').style.transform = `translate3d(0, ${sy * 0.4}px, 0)`;
+            const dr = document.querySelector('.danger-section').getBoundingClientRect();
+            if(dr.top < window.innerHeight && dr.bottom > 0) document.getElementById('danger-bg').style.transform = `translate3d(0, ${(window.innerHeight - dr.top) * 0.2}px, 0)`;
+        });
+
+        const track = document.getElementById('facts-track');
+        track.innerHTML = track.innerHTML.repeat(4);
+
+        const c = document.getElementById('snow-canvas'), ctx = c.getContext('2d');
+        let w, h, p = [];
+        window.onresize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+        window.onresize();
+        for(let i=0; i < (w*h)/15000; i++) p.push({x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.5+0.5, sx: Math.random()*0.5-0.25, sy: Math.random()*1+0.5, o: Math.random()*0.5+0.2});
+        !function anim() {
+            ctx.clearRect(0,0,w,h);
+            p.forEach(s => {
+                s.x += s.sx; s.y += s.sy; if(s.y > h) { s.y = 0; s.x = Math.random()*w; }
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fillStyle = `rgba(255,255,255,${s.o})`; ctx.fill();
+            });
+            requestAnimationFrame(anim);
+        }();
+    </script>
+</body>
+</html>
